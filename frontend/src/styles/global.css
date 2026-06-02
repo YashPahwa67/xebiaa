@@ -378,6 +378,12 @@ a:hover {
 
 .table-wrap {
   overflow-x: auto;
+  overflow-y: visible;
+}
+
+.data-table td.actions-cell {
+  position: relative;
+  overflow: visible;
 }
 
 .data-table {
@@ -405,10 +411,6 @@ a:hover {
 
 .data-table th.sortable:hover {
   color: var(--text);
-}
-
-.actions-cell {
-  white-space: nowrap;
 }
 
 .pagination {

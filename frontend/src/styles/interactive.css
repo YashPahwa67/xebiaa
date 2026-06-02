@@ -424,6 +424,20 @@
 /* Action menu */
 .action-menu {
   position: relative;
+  display: inline-block;
+}
+
+.action-menu--open {
+  z-index: 152;
+}
+
+.action-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: transparent;
+  pointer-events: auto;
+  cursor: default;
 }
 
 .action-menu-trigger {
@@ -444,22 +458,29 @@
 }
 
 .action-menu-dropdown {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 4px);
   min-width: 180px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-  z-index: 50;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  pointer-events: auto;
+}
+
+.action-menu-dropdown--fixed {
+  position: fixed;
+  z-index: 151;
+  width: 180px;
 }
 
 .action-menu-dropdown button {
+  position: relative;
+  z-index: 1;
+  width: 100%;
   padding: 0.65rem 1rem;
+  pointer-events: auto;
   border: none;
   background: none;
   color: var(--text);

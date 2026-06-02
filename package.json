@@ -1,0 +1,16 @@
+{
+  "name": "user-management-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "User Management System — run scripts from project root",
+  "scripts": {
+    "backend": "npm run dev --prefix backend",
+    "frontend": "npm run dev --prefix frontend",
+    "start:backend": "npm run start --prefix backend",
+    "setup:backend": "npm install --prefix backend && node scripts/setup-backend.mjs",
+    "setup:frontend": "npm install --prefix frontend",
+    "setup": "npm run setup:backend && npm run setup:frontend",
+    "db:seed": "npm run db:seed --prefix backend",
+    "db:push": "npm run db:push --prefix backend"
+  }
+}

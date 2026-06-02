@@ -6,10 +6,10 @@ Full-stack User Management System with MVC architecture, REST APIs, JWT authenti
 
 | Layer | Technology |
 |-------|------------|
-| Backend | Node.js, Express 5, TypeScript |
+| Backend | Node.js, Express 5, JavaScript |
 | ORM | Prisma (SQLite) |
 | Auth | JWT + BCrypt |
-| Frontend | React 19, Vite, TypeScript |
+| Frontend | React 19, Vite, JavaScript |
 | Architecture | MVC (Controllers → Services → Repositories) |
 
 ## Roles
@@ -25,6 +25,15 @@ Full-stack User Management System with MVC architecture, REST APIs, JWT authenti
 
 ### Backend
 
+From the **project root** (recommended):
+
+```bash
+npm run setup:backend   # first time only
+npm run backend
+```
+
+Or from the `backend` folder:
+
 ```bash
 cd backend
 npm install
@@ -36,7 +45,18 @@ npm run dev
 
 Server runs at `http://localhost:3001`
 
+> Use `npm run backend` from the project root (not `npm backend`).
+
 ### Frontend
+
+From the **project root**:
+
+```bash
+npm run setup:frontend   # first time only
+npm run frontend
+```
+
+Or from the `frontend` folder:
 
 ```bash
 cd frontend
