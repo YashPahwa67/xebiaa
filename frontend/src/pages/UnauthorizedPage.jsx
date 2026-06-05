@@ -1,22 +1,32 @@
-import { jsx, jsxs } from "react/jsx-runtime";
-import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-function UnauthorizedPage() {
+import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+export function UnauthorizedPage() {
   const { user } = useAuth();
-  return /* @__PURE__ */ jsx("div", { className: "auth-page", children: /* @__PURE__ */ jsxs("div", { className: "auth-card text-center", children: [
-    /* @__PURE__ */ jsx("div", { className: "error-code shake", children: "403" }),
-    /* @__PURE__ */ jsx("h1", { children: "Access Denied" }),
-    /* @__PURE__ */ jsx("p", { children: "You do not have permission to access this page." }),
-    /* @__PURE__ */ jsx(
-      Link,
-      {
-        to: user?.role === "ADMIN" ? "/admin" : user ? "/student" : "/login",
-        className: "btn btn-primary",
-        children: "Go to Dashboard"
-      }
-    )
-  ] }) });
+
+  return (
+    <div className="auth-page">
+      <div className="auth-shell">
+        <section className="auth-aside" aria-label="Access status">
+          <div>
+            <span className="auth-brand-mark">U</span>
+            <h2>Permission required.</h2>
+            <p>This workspace keeps admin and student surfaces separated for safer access control.</p>
+          </div>
+        </section>
+
+        <div className="auth-card text-center">
+          <div className="error-code shake">403</div>
+          <h1>Access Denied</h1>
+          <p>You do not have permission to access this page.</p>
+          <Link
+            to={user?.role === 'ADMIN' ? '/admin' : user ? '/student' : '/login'}
+            className="btn btn-primary"
+          >
+            Go to Dashboard
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
 }
-export {
-  UnauthorizedPage
-};

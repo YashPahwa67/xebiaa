@@ -32,15 +32,12 @@ class AuthService {
       throw Object.assign(new Error('Invalid credentials'), { statusCode: 401 });
     }
 
-    if (user.status !== 'ACTIVE') {
-      throw Object.assign(new Error('Account is deactivated'), { statusCode: 403 });
-    }
-
     const valid = await comparePassword(password, user.passwordHash);
     if (!valid) {
       throw Object.assign(new Error('Invalid credentials'), { statusCode: 401 });
     }
 
+    await userRepository.update(user.userId, { status: 'ACTIVE' });
     await userRepository.updateLastLogin(user.userId);
     await auditService.log('LOGIN', user.userId, ipAddress);
 
@@ -52,11 +49,12 @@ class AuthService {
 
     return {
       token,
-      user: toPublicUser({ ...user, lastLogin: new Date() }),
+      user: toPublicUser({ ...user, status: 'ACTIVE', lastLogin: new Date() }),
     };
   }
 
   async logout(userId, ipAddress) {
+    await userRepository.update(userId, { status: 'INACTIVE' });
     await auditService.log('LOGOUT', userId, ipAddress);
   }
 }

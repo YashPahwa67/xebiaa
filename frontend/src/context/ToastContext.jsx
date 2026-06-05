@@ -1,51 +1,57 @@
-import { jsx, jsxs } from "react/jsx-runtime";
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
-const ToastContext = createContext(void 0);
-function ToastProvider({ children }) {
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+
+const ToastContext = createContext(undefined);
+
+export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
+
   const dismiss = useCallback((id) => {
     setToasts((t) => t.filter((x) => x.id !== id));
   }, []);
+
   const add = useCallback(
-    (message, type = "info") => {
+    (message, type = 'info') => {
       const id = crypto.randomUUID();
       setToasts((t) => [...t, { id, message, type }]);
-      setTimeout(() => dismiss(id), 4e3);
+      setTimeout(() => dismiss(id), 4000);
     },
     [dismiss]
   );
+
   const value = useMemo(
     () => ({
       toast: add,
-      success: (m) => add(m, "success"),
-      error: (m) => add(m, "error")
+      success: (m) => add(m, 'success'),
+      error: (m) => add(m, 'error'),
     }),
     [add]
   );
-  return /* @__PURE__ */ jsxs(ToastContext.Provider, { value, children: [
-    children,
-    /* @__PURE__ */ jsx("div", { className: "toast-container", "aria-live": "polite", children: toasts.map((t, i) => /* @__PURE__ */ jsxs(
-      "div",
-      {
-        className: `toast toast-${t.type}`,
-        style: { "--toast-index": i },
-        role: "alert",
-        children: [
-          /* @__PURE__ */ jsx("span", { className: "toast-icon", children: t.type === "success" ? "\u2713" : t.type === "error" ? "!" : "i" }),
-          /* @__PURE__ */ jsx("span", { children: t.message }),
-          /* @__PURE__ */ jsx("button", { type: "button", className: "toast-close", onClick: () => dismiss(t.id), "aria-label": "Dismiss", children: "\xD7" })
-        ]
-      },
-      t.id
-    )) })
-  ] });
+
+  return (
+    <ToastContext.Provider value={value}>
+      {children}
+      <div className="toast-container" aria-live="polite">
+        {toasts.map((t, i) => (
+          <div
+            key={t.id}
+            className={`toast toast-${t.type}`}
+            style={{ '--toast-index': i }}
+            role="alert"
+          >
+            <span className="toast-icon">{t.type === 'success' ? 'OK' : t.type === 'error' ? '!' : 'i'}</span>
+            <span>{t.message}</span>
+            <button type="button" className="toast-close" onClick={() => dismiss(t.id)} aria-label="Dismiss">
+              x
+            </button>
+          </div>
+        ))}
+      </div>
+    </ToastContext.Provider>
+  );
 }
-function useToast() {
+
+export function useToast() {
   const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error("useToast requires ToastProvider");
+  if (!ctx) throw new Error('useToast requires ToastProvider');
   return ctx;
 }
-export {
-  ToastProvider,
-  useToast
-};

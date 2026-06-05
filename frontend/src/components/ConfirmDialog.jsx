@@ -1,36 +1,35 @@
-import { jsx, jsxs } from "react/jsx-runtime";
-import { Modal } from "./Modal";
-function ConfirmDialog({
+import { Modal } from './Modal';
+
+export function ConfirmDialog({
   open,
   title,
   message,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
-  variant = "primary",
+  confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
+  variant = 'primary',
   loading = false,
   onConfirm,
-  onCancel
+  onCancel,
 }) {
-  return /* @__PURE__ */ jsxs(Modal, { open, onClose: onCancel, title, size: "md", children: [
-    /* @__PURE__ */ jsx("p", { className: "confirm-message", children: message }),
-    /* @__PURE__ */ jsxs("div", { className: "modal-actions", children: [
-      /* @__PURE__ */ jsx("button", { type: "button", className: "btn btn-ghost", onClick: onCancel, disabled: loading, children: cancelLabel }),
-      /* @__PURE__ */ jsxs(
-        "button",
-        {
-          type: "button",
-          className: `btn btn-${variant === "danger" ? "danger" : variant === "warning" ? "warning" : "primary"}`,
-          onClick: onConfirm,
-          disabled: loading,
-          children: [
-            loading ? /* @__PURE__ */ jsx("span", { className: "btn-spinner" }) : null,
-            loading ? "Processing..." : confirmLabel
-          ]
-        }
-      )
-    ] })
-  ] });
+  const buttonVariant = variant === 'danger' ? 'danger' : variant === 'warning' ? 'warning' : 'primary';
+
+  return (
+    <Modal open={open} onClose={onCancel} title={title} size="md">
+      <p className="confirm-message">{message}</p>
+      <div className="modal-actions">
+        <button type="button" className="btn btn-ghost" onClick={onCancel} disabled={loading}>
+          {cancelLabel}
+        </button>
+        <button
+          type="button"
+          className={`btn btn-${buttonVariant}`}
+          onClick={onConfirm}
+          disabled={loading}
+        >
+          {loading ? <span className="btn-spinner" /> : null}
+          {loading ? 'Processing' : confirmLabel}
+        </button>
+      </div>
+    </Modal>
+  );
 }
-export {
-  ConfirmDialog
-};

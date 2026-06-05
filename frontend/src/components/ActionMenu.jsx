@@ -69,10 +69,10 @@ export function ActionMenu({
             onClick={(e) => e.stopPropagation()}
           >
             <button type="button" role="menuitem" onClick={() => runAction(onView)}>
-              👁 View details
+              View details
             </button>
             <button type="button" role="menuitem" onClick={() => runAction(onEdit)}>
-              ✏️ Edit user
+              Edit user
             </button>
             <button
               type="button"
@@ -81,10 +81,10 @@ export function ActionMenu({
                 runAction(() => onStatus(user.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'))
               }
             >
-              {user.status === 'ACTIVE' ? '⏸ Deactivate' : '▶ Activate'}
+              {user.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
             </button>
             <button type="button" role="menuitem" className="danger" onClick={() => runAction(onDelete)}>
-              🗑 Delete
+              Delete
             </button>
           </div>
         </>,

@@ -128,6 +128,12 @@ export function AdminDashboard() {
     }
   };
 
+  const clearAllFilters = () => {
+    const blank = { searchName: '', searchEmail: '', role: '', status: '', registrationFrom: '', registrationTo: '' };
+    setDraftFilters(blank);
+    setFilters((f) => ({ ...f, searchName: undefined, searchEmail: undefined, role: undefined, status: undefined, registrationFrom: undefined, registrationTo: undefined, page: 1 }));
+  };
+
   const handleSort = (field) => {
     setFilters((f) => ({
       ...f,
@@ -201,11 +207,52 @@ export function AdminDashboard() {
 
   return (
     <Layout title="Admin Dashboard" nav={[{ label: 'Dashboard', to: '/admin' }]}>
+      <section className="dashboard-hero">
+        <div>
+          <span className="eyebrow">Admin overview</span>
+          <h2>Identity operations, beautifully composed.</h2>
+          <p>
+            Monitor registrations, review student status, and export clean user data from a
+            high-signal control plane.
+          </p>
+          <div className="hero-kpis">
+            <div className="hero-kpi">
+              <strong>{metrics?.totalUsers ?? '...'}</strong>
+              <span>Total users</span>
+            </div>
+            <div className="hero-kpi">
+              <strong>{metrics?.activeUsers ?? '...'}</strong>
+              <span>Active now</span>
+            </div>
+            <div className="hero-kpi">
+              <strong>{metrics?.newRegistrations ?? '...'}</strong>
+              <span>New in 30d</span>
+            </div>
+          </div>
+        </div>
+        <div className="hero-actions">
+          <button
+            type="button"
+            className={`btn btn-secondary ${exporting ? 'btn-loading' : ''}`}
+            onClick={handleExport}
+            disabled={exporting}
+          >
+            {exporting ? (
+              <>
+                <span className="btn-spinner" /> Exporting
+              </>
+            ) : (
+              'Export CSV'
+            )}
+          </button>
+        </div>
+      </section>
+
       <div className="metrics-grid">
-        <MetricCard label="Total Users" value={metrics?.totalUsers} icon="👥" loading={metricsLoading} />
-        <MetricCard label="Active Users" value={metrics?.activeUsers} icon="✅" accent="green" loading={metricsLoading} />
-        <MetricCard label="New Registrations (30d)" value={metrics?.newRegistrations} icon="📈" accent="blue" loading={metricsLoading} />
-        <MetricCard label="Students" value={metrics?.studentCount} icon="🎓" accent="purple" loading={metricsLoading} />
+        <MetricCard label="Total Users" value={metrics?.totalUsers} icon="TU" loading={metricsLoading} />
+        <MetricCard label="Active Users" value={metrics?.activeUsers} icon="AU" accent="green" loading={metricsLoading} />
+        <MetricCard label="New Registrations (30d)" value={metrics?.newRegistrations} icon="30" accent="blue" loading={metricsLoading} />
+        <MetricCard label="Students" value={metrics?.studentCount} icon="ST" accent="purple" loading={metricsLoading} />
       </div>
 
       <div className="card">
@@ -222,9 +269,104 @@ export function AdminDashboard() {
                 <span className="btn-spinner" /> Exporting...
               </>
             ) : (
-              '⬇ Export CSV'
+              'Export CSV'
             )}
           </button>
+        </div>
+
+        <div className="filter-toolbar">
+          {/* Live search */}
+          <div className="ftb-search">
+            <div className="ftb-input-wrap">
+              <svg className="ftb-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="5.5" stroke="currentColor" strokeWidth="1.6"/>
+                <path d="M13.5 13.5L17 17" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+              </svg>
+              <input
+                className="ftb-input"
+                placeholder="Search name…"
+                value={draftFilters.searchName}
+                onChange={(e) => setDraftFilters({ ...draftFilters, searchName: e.target.value })}
+              />
+            </div>
+            <div className="ftb-input-wrap">
+              <svg className="ftb-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="2.5" y="4.5" width="15" height="11" rx="2" stroke="currentColor" strokeWidth="1.6"/>
+                <path d="M2.5 7.5l7.1 4.3a.9.9 0 00.8 0L17.5 7.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+              </svg>
+              <input
+                className="ftb-input"
+                placeholder="Search email…"
+                value={draftFilters.searchEmail}
+                onChange={(e) => setDraftFilters({ ...draftFilters, searchEmail: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <span className="ftb-sep" aria-hidden="true" />
+
+          <form onSubmit={applyFilters} className="ftb-controls">
+            <div className="ftb-field">
+              <label className="ftb-label">Role</label>
+              <select
+                className="ftb-select"
+                value={draftFilters.role}
+                onChange={(e) => setDraftFilters({ ...draftFilters, role: e.target.value })}
+              >
+                <option value="">All</option>
+                <option value="ADMIN">Admin</option>
+                <option value="STUDENT">Student</option>
+              </select>
+            </div>
+
+            <div className="ftb-field">
+              <label className="ftb-label">Status</label>
+              <select
+                className="ftb-select"
+                value={draftFilters.status}
+                onChange={(e) => setDraftFilters({ ...draftFilters, status: e.target.value })}
+              >
+                <option value="">All</option>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+              </select>
+            </div>
+
+            <div className="ftb-field">
+              <label className="ftb-label">Registered</label>
+              <div className="ftb-date-range">
+                <input
+                  type="date"
+                  className="ftb-date"
+                  title="From date"
+                  value={draftFilters.registrationFrom}
+                  onChange={(e) => setDraftFilters({ ...draftFilters, registrationFrom: e.target.value })}
+                />
+                <span className="ftb-date-arrow" aria-hidden="true">→</span>
+                <input
+                  type="date"
+                  className="ftb-date"
+                  title="To date"
+                  value={draftFilters.registrationTo}
+                  onChange={(e) => setDraftFilters({ ...draftFilters, registrationTo: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="ftb-actions">
+              <button type="submit" className="btn btn-primary ftb-apply">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" width="14" height="14">
+                  <path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+                </svg>
+                Apply
+              </button>
+              {activeFilterChips.length > 0 && (
+                <button type="button" className="btn btn-ghost btn-sm ftb-clear" onClick={clearAllFilters}>
+                  Clear all
+                </button>
+              )}
+            </div>
+          </form>
         </div>
 
         {activeFilterChips.length > 0 && (
@@ -232,53 +374,11 @@ export function AdminDashboard() {
             {activeFilterChips.map((chip) => (
               <span key={chip.key} className="filter-chip">
                 {chip.label}
-                <button type="button" onClick={() => clearChip(chip.key)} aria-label="Remove filter">
-                  ×
-                </button>
+                <button type="button" onClick={() => clearChip(chip.key)} aria-label="Remove filter">×</button>
               </span>
             ))}
           </div>
         )}
-
-        <form onSubmit={applyFilters} className="filters-form">
-          <div className={`search-live ${draftFilters.searchName ? 'typing' : ''}`}>
-            <input
-              placeholder="Search by name (live)"
-              value={draftFilters.searchName}
-              onChange={(e) => setDraftFilters({ ...draftFilters, searchName: e.target.value })}
-            />
-          </div>
-          <div className={`search-live ${draftFilters.searchEmail ? 'typing' : ''}`}>
-            <input
-              placeholder="Search by email (live)"
-              value={draftFilters.searchEmail}
-              onChange={(e) => setDraftFilters({ ...draftFilters, searchEmail: e.target.value })}
-            />
-          </div>
-          <select value={draftFilters.role} onChange={(e) => setDraftFilters({ ...draftFilters, role: e.target.value })}>
-            <option value="">All Roles</option>
-            <option value="ADMIN">Admin</option>
-            <option value="STUDENT">Student</option>
-          </select>
-          <select value={draftFilters.status} onChange={(e) => setDraftFilters({ ...draftFilters, status: e.target.value })}>
-            <option value="">All Status</option>
-            <option value="ACTIVE">Active</option>
-            <option value="INACTIVE">Inactive</option>
-          </select>
-          <input
-            type="date"
-            value={draftFilters.registrationFrom}
-            onChange={(e) => setDraftFilters({ ...draftFilters, registrationFrom: e.target.value })}
-          />
-          <input
-            type="date"
-            value={draftFilters.registrationTo}
-            onChange={(e) => setDraftFilters({ ...draftFilters, registrationTo: e.target.value })}
-          />
-          <button type="submit" className="btn btn-primary">
-            Apply date & role filters
-          </button>
-        </form>
 
         <div className="table-wrap">
           <table className="data-table">
@@ -312,7 +412,7 @@ export function AdminDashboard() {
                 <tr>
                   <td colSpan={9}>
                     <div className="empty-state">
-                      <div className="empty-state-icon">🔍</div>
+                      <div className="empty-state-icon">--</div>
                       <p>No users match your filters</p>
                       <button
                         type="button"
